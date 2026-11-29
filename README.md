@@ -19,7 +19,7 @@ I build AI, ML, and full-stack systems, currently focused on inference performan
 
 | | |
 |---|---|
-| **#156** | in the Muse Spark Open Kernel Challenge (Meta, Paradigm): my SGLang patch served Muse Spark Open 1.59× faster than stock on an 8×H200 node |
+| **#156 of 356** | in the serving track of the Muse Spark Open Kernel Challenge (Meta, Paradigm): [my SGLang patch](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/156) served Muse Spark Open 1.59× faster than stock on an 8×H200 node |
 | **PINN Humanoid** | full-size 3D-printed robot in progress: physics-informed neural networks, plus a vision-language brain fast enough to react in real time |
 | **35×** | inference speedup on a 19B-parameter video diffusion model (RTX 5090) |
 | **YOLOv8** | custom detector trained on 1,000+ annotated frames, deployed via TensorRT |
@@ -34,12 +34,20 @@ I build AI, ML, and full-stack systems, currently focused on inference performan
 
 ## Featured projects
 
-### [Muse Spark Open Kernel Challenge](https://openkernelchallenge.dev) · Meta × Paradigm · **#156**
+### [Muse Spark Open Kernel Challenge](https://openkernelchallenge.dev) · Meta × Paradigm · **#156 of 356, serving track** · [my public PR](https://github.com/paradigmxyz/muse-spark-open-kernel-challenge/pull/156)
 
 **An open competition to make Meta's Muse Spark Open model run faster: first by beating SGLang's GPU kernels on an H200, then by patching SGLang itself to serve the model faster on a full 8×H200 node.**
 
-- **Serving track: 1.59× over stock SGLang.** I patched SGLang and pushed my scored result from 1.00× to 1.13×, 1.39×, 1.51×, 1.57× and finally 1.59× over eight days, while staying lossless and within the latency and memory limits.
-- **Kernel track: 1.39× over SGLang** on `muse_bf16_proj`, the BF16 projection layers (qkv, o, pooler, unpooler, router) at 1 to 256 tokens on one H200. Built an on GPU autotuner that races several kernel families per shape and keeps the fastest: lossless 12 bit weight repacking kernels, a cuBLASLt algorithm search, FlashInfer tinygemm, and my own router kernels (up to 4.9× faster than SGLang on the FP32 router).
+- **Serving track: 1.59× the throughput of stock SGLang** at the same per user speed, ranked #156 of 356 public submissions. Lossless, and scored on hidden multi turn agentic coding conversations:
+
+  | Users | 1 | 4 | 16 | 32 |
+  |---|---:|---:|---:|---:|
+  | Stock SGLang, tokens/s per GPU | 6,472 | 9,949 | 12,286 | 12,653 |
+  | My patch, tokens/s per GPU | 9,864 | 15,056 | 20,342 | 20,946 |
+  | Speedup | 1.52× | 1.51× | 1.66× | 1.66× |
+
+- **How:** DFlash speculative decoding (8 draft tokens) with n gram drafting, custom CUDA kernels for fused gated attention decode and the NVFP4 MoE (Hopper WGMMA), NVLink SHARP (NVLS) collectives with fused GEMM plus all gather across 8 GPUs, sequence parallel prefill, prefill CUDA graphs, and a hierarchical KV cache. Pushed my scored result from 1.00× to 1.13×, 1.39×, 1.51×, 1.57× and finally 1.59× over eight days.
+- **Kernel track: 1.39× over SGLang** on `muse_bf16_proj`, the BF16 projection layers at 1 to 256 tokens on one H200. Built an on GPU autotuner that races several kernel families per shape and keeps the fastest: lossless 12 bit weight repacking kernels, a cuBLASLt algorithm search, FlashInfer tinygemm, and my own router kernels (up to 4.9× faster than SGLang on the FP32 router).
 - **Under real constraints.** I joined with only 3 days left to write and tune kernels, while the leaders had two weeks. In the serving track I only got **one scored run per day** on a shared 8×H200 node, waiting behind the top 50 kernel teams for a free node. There was no local H200, so every number came from the remote judge.
 
 ### [PINN Humanoid](https://github.com/redhasanh1/robotai) · [live site](https://site-production-8e40.up.railway.app)
